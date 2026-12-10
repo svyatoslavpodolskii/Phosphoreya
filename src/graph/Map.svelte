@@ -183,12 +183,14 @@
   if(curveSource!==painted){curveSource=painted;edgeCurves.prepare(painted);}
   for(const l of [...visual.links,...localEdges]){
    const na=nodes.get(l.from),nb=nodes.get(l.to);const a=na,b=nb;
-   if(!a||!b||(!visible(a)&&!visible(b)))continue;
+   if(!a||!b)continue;
    const skeleton=inBranch.has(l.from)&&inBranch.has(l.to),alpha=Math.round(l.opacity*Math.max(ambient?.4:0,a.attention??1,b.attention??1)*(skeleton?1:.5)*16)/16;
    if(alpha<=0)continue;const key=Number(skeleton)+':'+alpha;let batch=edgeBatches.get(key);
    if(!accelerated&&!batch){batch={path:new Path2D(),alpha,skeleton};edgeBatches.set(key,batch);}
    const curve=edgeCurves.get(l,a,b);if(!curve)continue;
    const {ax,ay,bx,by,cx,cy}=curve;
+   const left=(-width/2-camera.x)/camera.zoom,right=(width/2-camera.x)/camera.zoom,top=(-height/2-camera.y)/camera.zoom,bottom=(height/2-camera.y)/camera.zoom;
+   if(Math.max(ax,cx,bx)<left||Math.min(ax,cx,bx)>right||Math.max(ay,cy,by)<top||Math.min(ay,cy,by)>bottom)continue;
    if(batch){batch.path.moveTo(ax,ay);batch.path.quadraticCurveTo(cx,cy,bx,by);}if(accelerated)gpuEdges.push({id:l.id,...curve,width:(skeleton?1.9:1.2)/camera.zoom,color:skeleton?palette.accent:palette.edge,alpha});
 
    if(activeLink&&(l.id===activeLink||l.id==='detail:'+activeLink)&&camera.zoom>.55&&l.relation!=='related')edgeLabels.push({id:l.id,text:l.relation,x:(a.x+b.x)/2,y:(a.y+b.y)/2-8});

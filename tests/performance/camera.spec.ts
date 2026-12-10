@@ -3,6 +3,7 @@ import {writeFile,mkdir} from 'node:fs/promises';
 import {makeAtom,makeLink} from '../../src/core/model';
 import {importMap} from '../e2e/helpers';
 for(const count of (process.env.PERF_LARGE?[5000]:[20,1000]))test(`${count} atoms: measured zoom and pan`,async({page,browserName})=>{
+ if(process.env.PERF_GPU)await page.addInitScript(()=>{for(const p of [WebGLRenderingContext.prototype,WebGL2RenderingContext.prototype]){const get=p.getParameter;p.getParameter=function(n:number){return n===37446?'GPU test fixture':get.call(this,n);};}});
  await page.setViewportSize({width:1280,height:800});if(process.env.PERF_CANVAS)await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind:string,...args:any[]):any{return kind.includes('webgl')?null:(original as any).call(this,kind,...args);};});await page.goto('/?profile=1');
  const columns=Math.ceil(Math.sqrt(count)),atoms=Array.from({length:count},(_,i)=>makeAtom({id:'perf-'+i,title:'Thought '+i,pinned:true,x:(i%columns-columns/2)*125,y:(Math.floor(i/columns)-columns/2)*115}));
  await importMap(page,{atoms,links:atoms.slice(1).map((a,i)=>makeLink(atoms[i].id,a.id))},60000);

@@ -1,3 +1,18 @@
-<script lang="ts">import {onMount} from 'svelte';import {subscribeAudio,cancelAudio,clearAudioStatus,isWarmup,type AudioStatus} from '../audio/service';let state=$state<AudioStatus>({active:false,phase:'idle',message:''});onMount(()=>subscribeAudio(value=>state=value));</script>
-{#if state.phase!=='idle'&&!isWarmup(state)}<aside class="transcription-toast" role="status" aria-live="polite"><div><strong>{state.active?(state.phase==='install'?'Загрузка модели':'Локальная расшифровка'):state.phase==='error'?'Обработка остановлена':'Готово'}</strong><span>{state.message}</span>{#if state.active&&state.progress!==undefined}<progress max="100" value={state.progress}></progress>{/if}</div><button aria-label={state.active?'Отменить обработку':'Скрыть уведомление'} onclick={state.active?cancelAudio:clearAudioStatus}>{state.active?'Отмена':'×'}</button></aside>{/if}
-<style>.transcription-toast{position:fixed;z-index:300;bottom:calc(140px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(380px,calc(100vw - 32px));padding:12px 14px;border-radius:20px;border:1px solid var(--theme-border);background:var(--theme-surface);color:var(--theme-text);box-shadow:0 8px 30px #0002}.transcription-toast>div{display:grid;gap:5px;min-width:0;flex:1}strong{font-size:12px}span{font-size:11px;color:var(--theme-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button{font-size:12px;padding:4px 8px;border:0;background:transparent;min-height:36px}progress{width:100%;height:3px;accent-color:var(--theme-accent)}</style>
+﻿<script lang="ts">
+ import {onMount} from 'svelte';
+ import {subscribeAudio,cancelAudio,clearAudioStatus,type AudioStatus} from '../audio/service';
+ let {onopen=(_id:string)=>{}}:{onopen?:(id:string)=>void}=$props();
+ let state=$state<AudioStatus>({active:false,phase:'idle',message:''});
+ onMount(()=>subscribeAudio(value=>state=value));
+</script>
+{#if state.phase!=='idle'&&state.phase!=='warm'}
+ <details class="audio-status" data-phase={state.phase}><summary aria-label="Статус расшифровки" title="Расшифровка на устройстве">{state.active?'◌':state.phase==='error'?'!':'✓'}</summary>
+ <div class="audio-status-panel"><strong>{state.active?'Обработка аудио':state.phase==='error'?'Не удалось завершить':'Готово'}</strong><p role="status">{state.message}</p>
+ {#if state.active&&state.progress!==undefined}<progress max="100" value={state.progress}></progress>{/if}
+ {#if state.note}<button onclick={()=>onopen(state.note!)}>К заметке</button>{/if}
+ <button onclick={state.active?cancelAudio:clearAudioStatus}>{state.active?'Отменить':'Скрыть'}</button></div></details>
+{/if}
+<style>
+ .audio-status{position:relative;color:var(--theme-muted)}summary{list-style:none;display:grid;place-items:center;min-width:36px;min-height:44px;cursor:pointer;font-size:22px}summary::-webkit-details-marker{display:none}
+ .audio-status-panel{position:absolute;top:100%;right:0;width:min(300px,85vw);padding:16px;background:var(--theme-surface);color:var(--theme-text);border:1px solid var(--theme-border);border-radius:16px;z-index:30;font-size:13px}p{overflow-wrap:anywhere}progress{width:100%;accent-color:var(--theme-accent)}button{margin:4px;font-size:12px}
+</style>

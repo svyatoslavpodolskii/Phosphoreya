@@ -1,6 +1,6 @@
 import {GpuRings} from './gpu-rings';
 import {GpuCurves} from './gpu-curves';
-import { Container, Graphics, Sprite, Texture, TextureSource, TextureStyle, WebGLRenderer } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture, TextureSource, CanvasSource, TextureStyle, WebGLRenderer } from 'pixi.js';
 import { measureText, labelSize } from './footprint';
 import { nodeShape, iconSprite, iconLegible } from './sprites';
 import type { Camera } from './model';
@@ -210,7 +210,7 @@ export class GpuMapRenderer {
             // cache: re-rasterizing the same body after eviction must never meet the
             // destroyed source again (it crashed zoom-out with a null style).
             // Mipmaps stay off: an ungenerated pyramid samples as fully transparent.
-            const texture=new Texture({source:new TextureSource({resource:canvas,autoGenerateMipmaps:false,mipmapFilter:"nearest"})});
+            const texture=new Texture({source:new CanvasSource({resource:canvas,autoGenerateMipmaps:false,mipmapFilter:"nearest"})});
             texture.source.style.addressMode='clamp-to-edge';
             texture.source.style.scaleMode='linear';
             entry={texture,refs:0,bytes:Math.ceil(canvas.width*canvas.height*4*4/3),size};this.bodies.set(key,entry);this.textureBytes+=entry.bytes;this.built();
@@ -244,7 +244,7 @@ export class GpuMapRenderer {
         let known = this.icons.get(key);
         if (!known) {
             const source = iconSprite(n.icon, n.ink, n.iconSize);
-            const texture = new Texture({source: new TextureSource({resource: source})});
+            const texture = new Texture({source: new CanvasSource({resource: source})});
             known = { texture, refs: 0, bytes: source.width * source.height * 4 };
             this.icons.set(key, known);
             this.textureBytes += known.bytes;
@@ -316,7 +316,7 @@ export class GpuMapRenderer {
                 ctx.textAlign = 'center';
                 ctx.fillStyle = label.color;
                 ctx.fillText(label.text, width / 2, 0);
-                const texture = new Texture({source: new TextureSource({resource: canvas})}), bytes = canvas.width * canvas.height * 4;
+                const texture = new Texture({source: new CanvasSource({resource: canvas})}), bytes = canvas.width * canvas.height * 4;
                 if (cached) {
                     this.textureBytes -= cached.bytes;
                     const old = cached.texture;
@@ -355,7 +355,7 @@ export class GpuMapRenderer {
             }
         return changed;
     }
-    private prepareDot() { const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64; const ctx = canvas.getContext('2d')!; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(32, 32, 32, 0, Math.PI * 2); ctx.fill(); this.dotTexture = new Texture({source: new TextureSource({resource: canvas})}); this.textureBytes += 64 * 64 * 4; this.built(); }
+    private prepareDot() { const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64; const ctx = canvas.getContext('2d')!; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(32, 32, 32, 0, Math.PI * 2); ctx.fill(); this.dotTexture = new Texture({source: new CanvasSource({resource: canvas})}); this.textureBytes += 64 * 64 * 4; this.built(); }
     private drawDots(dots: GpuDot[], frame: number) {
         let changed = false;
         const seen = new Set<string>();

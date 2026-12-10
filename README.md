@@ -1,3 +1,5 @@
+[Canonical repository and legacy addresses](docs/REPOSITORIES.md)
+
 <p align="center"><img src="docs/assets/brand.svg" width="620" alt="Phosphoreya — место, где мысли находят связь"></p>
 
 <p align="center">Личная карта заметок, людей, проектов и задач.<br>На телефоне и компьютере. Бесплатно, без регистрации.</p>

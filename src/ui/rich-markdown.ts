@@ -1,4 +1,4 @@
-import {Extension,Node,mergeAttributes,type JSONContent} from '@tiptap/core';
+import {Extension,Node,mergeAttributes,type JSONContent,type NodeViewRenderer} from '@tiptap/core';
 import {TableKit} from '@tiptap/extension-table';
 import Image from '@tiptap/extension-image';
 import StarterKit from '@tiptap/starter-kit';
@@ -23,6 +23,8 @@ export const WikiReference=Node.create({
  *  source keeps a plain reference; note metadata stays the source of truth. */
 export const MediaReference=Node.create({
  name:'mediaReference',group:'inline',inline:true,atom:true,
+ addOptions(){return{view:undefined as NodeViewRenderer|undefined};},
+ addNodeView(){return this.options.view;},
  addAttributes(){return{id:{default:''},name:{default:''},mime:{default:''}};},
  parseHTML(){return[{tag:'span[data-media-reference]'}];},
  renderHTML({node,HTMLAttributes}){return['span',mergeAttributes(HTMLAttributes,{'data-media-reference':node.attrs.id,'data-media-mime':node.attrs.mime,role:'img','aria-label':node.attrs.name}),node.attrs.name];},
@@ -61,7 +63,7 @@ const SourceIdentity=Extension.create({
  addGlobalAttributes(){return[{types:['paragraph','heading','bulletList','orderedList','taskList','blockquote','codeBlock','horizontalRule','table','image','sourceBlock'],attributes:{sourceKey:{default:null,rendered:false}}}];},
 });
 
-export function richExtensions(){return[StarterKit.configure({underline:false,trailingNode:false,link:{openOnClick:false,autolink:false,linkOnPaste:false}}),TableKit,Image.configure({allowBase64:false}),TaskList,NoteTaskItem,WikiReference,MediaReference,SourceBlock,SourceIdentity,Markdown];}
+export function richExtensions(mediaView?:NodeViewRenderer){return[StarterKit.configure({underline:false,trailingNode:false,link:{openOnClick:false,autolink:false,linkOnPaste:false}}),TableKit,Image.configure({allowBase64:false}),TaskList,NoteTaskItem,WikiReference,MediaReference.configure({view:mediaView}),SourceBlock,SourceIdentity,Markdown];}
 
 const lexer=new Marked();
 const supported=new Set(['space','paragraph','text','heading','blockquote','list','list_item','checkbox','code','hr','strong','em','codespan','br','del','link','escape','table','image']);
