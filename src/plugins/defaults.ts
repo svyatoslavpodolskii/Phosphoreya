@@ -6,7 +6,7 @@ export const optionalBuiltins=['builtin.templates','builtin.daily','builtin.mole
 const retired=['builtin.daily-tasks'];
 
 /** Persist once per workspace; upgrades retain the previous enabled set. */
-export async function initializePluginDefaults(storage:StorageAdapter,hasAtoms:boolean){
+async function previousDefaults(storage:StorageAdapter,hasAtoms:boolean){
  let disabled=await storage.getSetting<string[]>('disabled-builtins');
  const existing=hasAtoms||disabled!==undefined||await storage.getSetting('map')!==undefined||await storage.getSetting('preferences')!==undefined;
  if(!existing){const disabled=[...retired];await storage.transaction([{kind:'setting',key:'disabled-builtins',value:disabled},...['retired-builtins-v1','map-tools-defaults-v1','plugin-defaults-v2','lasso-default-v2'].map(key=>({kind:'setting' as const,key,value:true}))]);return disabled;}
@@ -34,4 +34,13 @@ async function lassoDefault(storage:StorageAdapter,disabled:string[]){
  if(await storage.getSetting('lasso-default-v2'))return disabled;
  const next=disabled.filter(id=>id!=='builtin.lasso');
  await storage.transaction([{kind:'setting',key:'disabled-builtins',value:next},{kind:'setting',key:'lasso-default-v2',value:true}]);return next;
+}
+
+/** Disable once on upgrade, retaining subsequent explicit opt-in. */
+export async function initializePluginDefaults(storage:StorageAdapter,hasAtoms:boolean){
+ const disabled=await previousDefaults(storage,hasAtoms);
+ if(await storage.getSetting('transcription-manual-v1'))return disabled;
+ const next=[...new Set([...disabled,'builtin.transcription'])];
+ await storage.transaction([{kind:'setting',key:'disabled-builtins',value:next},{kind:'setting',key:'plugin:builtin.audio:autoTranscribe',value:false},{kind:'setting',key:'transcription-manual-v1',value:true}]);
+ return next;
 }

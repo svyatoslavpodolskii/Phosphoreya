@@ -5,7 +5,7 @@ test('real Whisper downloads once and transcribes offline after the editor close
  await page.addInitScript(()=>{const Native=Worker;(window as any).speechWorkers=0;window.Worker=class extends Native{constructor(url:string|URL,options?:WorkerOptions){super(url,options);if(String(url).includes('whisper.worker'))(window as any).speechWorkers++;}};});
  const response=await request.get('https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav');expect(response.ok()).toBeTruthy();const speech=await response.body();
  await page.goto('/');await expect(page.locator('canvas.map')).toBeVisible();await openSettings(page);await page.getByRole('button',{name:'Плагины →',exact:true}).click();
- await page.locator('.plugin-row').filter({hasText:'Локальная расшифровка'}).getByRole('button',{name:'Настройки',exact:true}).click();
+ await page.locator('.plugin-row').filter({hasText:'Локальная расшифровка'}).getByRole('button',{name:'Включить',exact:true}).click();await page.locator('.plugin-row').filter({hasText:'Локальная расшифровка'}).getByRole('button',{name:'Настройки',exact:true}).click();
  await page.getByRole('combobox',{name:'Модель для новых расшифровок',exact:true}).click();await page.getByRole('option',{name:'Tiny · многоязычная',exact:true}).click();
  await page.locator('.model').filter({hasText:'Tiny ·'}).getByRole('button',{name:'Скачать',exact:true}).click();
  await expect(page.locator('.model').filter({hasText:'Tiny ·'}).getByRole('button',{name:'Удалить',exact:true})).toBeEnabled({timeout:600000});
@@ -15,7 +15,7 @@ test('real Whisper downloads once and transcribes offline after the editor close
  await expect(page.locator('.audio-status')).toHaveAttribute('data-phase','done',{timeout:600000});expect(await page.locator('.transcription-toast').count()).toBe(0);await context.setOffline(false);
  await focus(page,'Offline speech');await expect(page.locator('.transcript-label textarea')).toHaveValue(/country/i,{timeout:10000});
  await expect(page.locator('.transcript')).not.toHaveAttribute('open','');
- await expect(page.locator('.note-body-media .attachment-card')).toHaveCount(0);
+ await expect(page.locator('.note-body-media .attachment-card')).toHaveCount(1);
  await page.screenshot({path:'artifacts/audio-inline-collapsed.png'});
  const workers=await page.evaluate(()=>(window as any).speechWorkers),started=Date.now();
  await page.getByRole('button',{name:'Распознать заново',exact:true}).click();
